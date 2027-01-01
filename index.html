@@ -112,9 +112,11 @@ footer{font-size:13px;color:var(--doux);margin-top:30px}
 /* tickets de taille identique : hauteur fixe, textes longs coupes proprement (complets dans la fiche) */
 .grille>.carte,.tuile{height:232px;min-height:0}.grille>.carte.tele{height:166px;min-height:0}
 .tuile{display:flex;flex-direction:column;align-items:stretch}.tuile>.carte{flex:none}.tuile>.avis{margin-top:auto}
-.nom,.raison,.propose h2,.propose p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.propose p{-webkit-line-clamp:3}.propose .raison,.file .nom{-webkit-line-clamp:1}
-.grille .genre,.grille .info,.file .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.carte .pf{flex-wrap:wrap;overflow:hidden;max-height:42px}.tuile .pf,.file .pf{max-height:19px}.carte .pf span{flex:none}
-.file>.carte{height:216px}
+.nom,.raison,.propose h2,.propose p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.propose p{-webkit-line-clamp:3}.propose .raison{-webkit-line-clamp:1}
+.grille .genre,.grille .info,.file .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.carte .pf{flex-wrap:wrap;overflow:hidden;max-height:42px}.carte .pf span{flex:none}
+.file{align-items:stretch}.file>.carte{width:140px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.file>.carte>*{flex:none}
+.file>.carte .nom{-webkit-line-clamp:2;font-size:14px;line-height:18px;height:36px;box-sizing:content-box}.file>.carte .info{font-size:12px;line-height:16px;margin-top:4px}
+.carte .pf span{font-size:11px;line-height:16px;padding:1px 7px}.tuile .pf,.file .pf{min-height:18px;max-height:18px}.file .pf{margin-top:7px;margin-bottom:2px}
 .propose{display:flex;flex-direction:column;align-items:stretch;min-height:362px}.propose .talon{margin-top:auto}.propose .lien{align-self:flex-start}.scene[hidden]+.propose{min-height:0}
 </style></head><body>
 <header id="tete"></header><main id="vue"></main>
@@ -515,7 +517,7 @@ if(/^[\w.-]{20,}$/.test(recu.cle||'')){cle=recu.cle;ecrire('cle',cle);if(/^\w{6,
 aller('soir');
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-02.9';
+const VERSION='2027-01-03.1';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
