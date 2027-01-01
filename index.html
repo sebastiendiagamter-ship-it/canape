@@ -44,12 +44,12 @@ header .init{font-weight:800;background:#fff;color:#b00a1f}
 .carte{position:relative;text-align:left;display:block;width:100%;padding:0;overflow:hidden}
 .grille>.carte,.file>.carte,.tuile{position:relative;border-radius:16px;padding-bottom:10px;overflow:hidden}.file>.carte{width:112px}
 /* liste : affiche a gauche, perforation verticale, texte a droite */
-.grille>.carte,.tuile{--a:112px;min-height:160px;padding:13px 12px 13px calc(var(--a) + 14px);background:repeating-linear-gradient(#e2ced1 0 3px,transparent 3px 7px) var(--a) 0/3px 100% no-repeat #fff}
+.grille>.carte,.tuile{--a:148px;min-height:214px;padding:12px 10px 12px calc(var(--a) + 13px);background:repeating-linear-gradient(#e2ced1 0 3px,transparent 3px 7px) var(--a) 0/3px 100% no-repeat #fff}
 .grille>.carte{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .tuile>.carte{position:static;overflow:visible}
 .grille .affiche{position:absolute;left:0;top:0;width:var(--a);height:100%;aspect-ratio:auto}
-.grille .nom{margin:0;padding:0;border:0;font-size:16px;line-height:1.22}.grille .carte .info,.grille .tuile .info,.grille .carte .pf,.grille .tuile>:not(.carte,.affiche,.nom){margin-inline:0}
-.genre{color:var(--doux);font-size:13px;line-height:1.35;margin-top:4px}.file .genre{display:none}.grille .info{color:var(--texte);font-size:13px;margin-top:4px}
+.grille .nom{margin:0;padding:0;border:0;font-size:14px;line-height:1.22}.grille .carte .info,.grille .tuile .info,.grille .carte .pf,.grille .tuile>:not(.carte,.affiche,.nom){margin-inline:0}
+.genre{color:var(--doux);font-size:12px;line-height:1.35;margin-top:4px}.file .genre{display:none}.grille .carte .info,.grille .tuile .info{color:var(--texte);font-size:12px;margin-top:3px}.grille .pf span{font-size:11px;padding:1px 7px}.grille .aff{font-size:12px}.grille .raison{font-size:11.5px;margin-top:4px}.grille .avis button{min-height:36px;font-size:15px}
 .file>.carte::before,.file>.carte::after,.grille>.carte::before,.grille>.carte::after,.tuile::before,.tuile::after{content:"";position:absolute;z-index:1;width:14px;height:14px;border-radius:50%;background:var(--r)}
 .file>.carte::before,.file>.carte::after{top:0;margin-top:calc(133.333% - 7px)}.file>.carte::before{left:-7px}.file>.carte::after{right:-7px}
 .grille>.carte::before,.grille>.carte::after,.tuile::before,.tuile::after{left:calc(var(--a) - 6px)}.grille>.carte::before,.tuile::before{top:-7px}.grille>.carte::after,.tuile::after{bottom:-7px}
@@ -58,7 +58,7 @@ header .init{font-weight:800;background:#fff;color:#b00a1f}
 .tuile>:not(.carte,.affiche,.nom){margin-inline:10px}
 .rg{position:absolute;z-index:1;top:8px;left:8px;min-width:28px;height:28px;padding:0 7px;display:grid;place-items:center;border-radius:14px;background:var(--r);color:#fff;font-weight:800;font-size:14px}
 .info{color:var(--doux);font-size:13px}
-.pf{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:22px}
+.pf{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:4px;margin-top:6px;min-height:22px}
 .pf span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:11px;color:#fff}.pf .non{background:none;color:var(--doux);padding:2px 0;font-weight:400}
 .plein{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;min-height:46px;border-radius:23px;background:var(--pb);color:var(--pc);font-weight:700;margin-top:10px;padding:6px 12px;text-align:center;text-decoration:none}
 .vide{background:var(--vb);color:var(--vc)}
@@ -452,7 +452,7 @@ if(/^[\w.-]{20,}$/.test(recu.cle||'')){cle=recu.cle;ecrire('cle',cle);if(/^\w{6,
 aller('soir');
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-02.5';
+const VERSION='2027-01-02.6';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
