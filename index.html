@@ -136,6 +136,7 @@ dialog .puce[aria-pressed=true]{background:var(--r);color:#fff}
 .tampon{position:absolute;top:24px;padding:4px 14px;border:4px solid;border-radius:12px;font-weight:800;font-size:26px;background:#fff}.oui{left:20px;color:#14733a;transform:rotate(-12deg);opacity:var(--o,0)}.non{right:20px;color:#b00a1f;transform:rotate(12deg);opacity:var(--n,0)}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:auto}.duel button{background:#fff;color:#1c0a0d;border-radius:18px;overflow:hidden;padding:0 0 10px;display:flex;flex-direction:column}.duel img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#f5e6e8}.duel strong{padding:9px 10px 0;font-size:14px;line-height:1.25;height:45px;overflow:hidden;width:100%;text-align:center}
 .carnet{margin-top:18px}.carnet label{font-weight:600;font-size:14px}.carnet input,.carnet textarea{display:block;width:100%;margin-top:4px;padding:10px 14px;min-height:46px;border:0;border-radius:16px;background:#f5e6e8;color:#1c0a0d;font:16px var(--police);-webkit-appearance:none;appearance:none}
+.tire{position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 2px);width:42px;height:42px;border-radius:50%;background:#fff;color:#b98a90;display:grid;place-items:center;box-shadow:0 4px 14px rgba(70,0,10,.35);opacity:0;pointer-events:none;transform:translate(-50%,0)}.tire.pret{color:#b00a1f}.tire.tourne svg{animation:tourne .8s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
 </style></head><body>
 <header id="tete"></header><main id="vue"></main>
 <nav id="nav" hidden></nav>
@@ -755,8 +756,17 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#cle='))location
 if(/^[\w.-]{20,}$/.test(recu.cle||'')){cle=recu.cle;ecrire('cle',cle);if(/^\w{6,20}$/.test(recu.omdb||'')){omdb=recu.omdb;ecrire('omdb',omdb)}}
 aller('soir');
 
+// tirer vers le bas depuis le haut de page pour recharger l'écran
+(()=>{const SEUIL=70,t=h('div',{class:'tire','aria-hidden':'true'});t.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.400-5.700"/><path d="M20 3v4.500h-4.500"/></svg>';document.body.append(t);
+ let y0=null,x0=0,d=0,pris=false,charge=false;const place=(v,a)=>{t.style.transition=a?'transform .25s,opacity .25s':'none';t.style.transform=`translate(-50%,${v}px) rotate(${v*3}deg)`;t.style.opacity=Math.min(1,v/40);t.classList.toggle('pret',v>=SEUIL)},range=()=>{y0=null;pris=false;d=0};
+ addEventListener('touchstart',e=>{range();if(charge||e.touches.length>1||scrollY>0||$('#fiche').open||!cle||['reglages','netflix'].includes(vue)||e.target.closest('.swipe,input,textarea,select,header,nav'))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);if(!pris){if(Math.abs(dy)<6&&dx<6)return;if(dy<=0||dx>dy||scrollY>0||e.touches.length>1){y0=null;return}pris=true}if(e.cancelable)e.preventDefault();d=Math.min(100,Math.max(0,dy)*.5);place(d)},{passive:false});
+ const fin=ok=>{if(!pris)return range();const go=ok&&d>=SEUIL;range();if(!go)return place(0,true);charge=true;place(SEUIL,true);t.classList.add('tourne');document.activeElement?.blur?.();
+  cache.clear();reserveMoi=null;try{const m=lire(kp('lv'),null);if(m)ecrire(kp('lv'),{...m,j:''});ecrire(kp('favc'),{})}catch{}verifierVersion();aller(vue);setTimeout(()=>{charge=false;t.classList.remove('tourne');place(0,true)},900)};
+ addEventListener('touchend',()=>fin(true));addEventListener('touchcancel',()=>fin(false))})();
+
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-05.1';
+const VERSION='2027-01-05.2';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
