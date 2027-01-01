@@ -11,8 +11,8 @@
 :root{--r:#d40f26;--encre:#1c0a0d;--texte:#fff;--doux:#ffe9eb;--pb:#fff;--pc:#1c0a0d;--vb:rgba(70,0,10,.34);--vc:#fff;--puce:rgba(70,0,10,.34);--bord:#fff;--verre:rgba(140,4,20,.66);--police:"Figtree",-apple-system,system-ui,sans-serif;--haut:calc(env(safe-area-inset-top) + 64px)}
 .billet,.grille>.carte,.file>.carte,.tuile,dialog{--texte:#1c0a0d;--doux:#6b585c;--pb:#1c0a0d;--pc:#fff;--vb:#f5e6e8;--vc:#1c0a0d;--puce:#f5e6e8;--bord:#1c0a0d;background:#fff;color:var(--texte)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
-html{background:var(--r);overflow-x:clip}
-body{background:var(--r);color:var(--texte);font:15px/1.42 var(--police);padding-bottom:calc(90px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;min-height:100vh;overflow-x:clip}
+html{background:var(--r);overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+body{background:var(--r);color:var(--texte);font:15px/1.42 var(--police);padding-bottom:calc(90px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;min-height:100vh;position:relative;width:100%;overflow-x:hidden;touch-action:pan-y pinch-zoom}
 h1,h2{font-weight:800;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}h2{font-size:25px}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;transition:transform .15s}button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--bord);outline-offset:2px}
@@ -26,12 +26,12 @@ nav button[aria-current=page]{flex:2.5 1 0;background:#fff;color:#b00a1f;animati
 nav button[aria-current=page] span{display:block}nav button[aria-current=page] svg{width:18px;height:18px}
 @keyframes onglet{from{transform:scaleX(.72)}to{transform:none}}
 @media(min-width:700px){nav{max-width:660px}nav span{display:block}nav button,nav button[aria-current=page]{flex:1 1 auto;padding:0 14px}}
-main{max-width:900px;margin:auto;padding:var(--haut) 18px 0}
+main{max-width:900px;margin:auto;overflow-x:clip;padding:var(--haut) 18px 0}
 main.entre>*{animation:monte .45s cubic-bezier(.2,.8,.2,1) both}@keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rond{width:40px;height:40px;border-radius:50%;background:rgba(70,0,10,.4);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
 header .init{font-weight:800;background:#fff;color:#b00a1f}
 .puces{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 11px}
-.file{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding:3px 18px;scrollbar-width:none;align-items:flex-start}.file::-webkit-scrollbar{display:none}.file>*{flex:none}
+.file{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;margin-inline:-18px;padding:3px 18px;scrollbar-width:none;align-items:flex-start}.file::-webkit-scrollbar{display:none}.file>*{flex:none}
 .puce{min-height:38px;padding:6px 13px;border-radius:19px;background:var(--puce);font-size:14px;font-weight:600}
 .puce[aria-pressed=true]{background:#fff;color:#b00a1f}
 .duo{display:flex;background:var(--puce);border-radius:21px;padding:3px;margin-bottom:10px}
@@ -84,7 +84,7 @@ option{color:#111;background:#fff}
 .raison{font-size:12px;color:var(--doux);margin-top:5px;line-height:1.35}
 .ligne{display:flex;gap:8px;margin-bottom:8px}.ligne>:first-child{flex:1;text-align:left;border-radius:25px;min-height:50px;padding-left:20px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}input[type=file]:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
-dialog{border:0;padding:0;width:100%;max-width:620px;height:100%;max-height:100%;margin:auto;overflow:auto}
+dialog{border:0;padding:0;width:100%;max-width:620px;height:100%;max-height:100%;margin:auto;overflow:hidden auto;touch-action:pan-y pinch-zoom}
 dialog[open]{animation:fiche .35s cubic-bezier(.16,1,.3,1)}@keyframes fiche{from{transform:translateY(40px);opacity:0}}
 dialog::backdrop{background:rgba(70,0,10,.8)}
 .fond{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#f5e6e8}
@@ -442,7 +442,7 @@ if(/^[\w.-]{20,}$/.test(recu.cle||'')){cle=recu.cle;ecrire('cle',cle);if(/^\w{6,
 aller('soir');
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-02.3';
+const VERSION='2027-01-02.4';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
