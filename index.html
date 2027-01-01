@@ -119,7 +119,9 @@ footer{font-size:13px;color:var(--doux);margin-top:30px}
 .carte .pf span{font-size:11px;line-height:16px;padding:1px 7px}.tuile .pf,.file .pf{min-height:18px;max-height:18px}.file .pf{margin-top:7px;margin-bottom:2px}
 .propose{display:flex;flex-direction:column;align-items:stretch;min-height:362px}.propose .talon{margin-top:auto}.propose .lien{align-self:flex-start}.scene[hidden]+.propose{min-height:0}
 /* tuiles a noter : talon detachable en bas, sur toute la largeur */
-.tuile{background:repeating-linear-gradient(90deg,#e2ced1 0 4px,transparent 4px 8px) 0 180px/100% 3px no-repeat #fff}.tuile .affiche{height:180px}
+.tuile{background:#fff}.tuile>.avis::before{content:"";position:absolute;left:-12px;right:-12px;top:-8px;border-top:3px dotted #e2ced1;pointer-events:none}
+/* un bouton qui retrecit sous le doigt deviendrait le repere de l'affiche et la deplacerait */
+.tuile>.carte,.tuile>.carte:active{transform:none!important}.tuile .affiche{height:180px}
 .tuile::before,.tuile::after{top:174px!important;bottom:auto!important}.tuile::before{left:-7px!important}.tuile::after{left:auto!important;right:-7px}
 .tuile>.avis{position:absolute;left:12px;right:12px;bottom:6px;margin:0!important;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}.grille .tuile>.avis button{min-height:38px;font-size:18px;padding:0}
 .avis button[aria-pressed=true]{background:#1c0a0d}.grand button:last-child:nth-child(odd){grid-column:1/-1}
@@ -766,7 +768,7 @@ aller('soir');
  addEventListener('touchend',()=>fin(true));addEventListener('touchcancel',()=>fin(false))})();
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-05.2';
+const VERSION='2027-01-05.3';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
