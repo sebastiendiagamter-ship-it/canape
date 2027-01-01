@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Canapé</title>
-<meta name="theme-color" content="#cf1129"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#520c19"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Canapé">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
@@ -209,6 +209,31 @@ main.avant>*{animation-name:avant}main.arriere>*{animation-name:arriere}@keyfram
 .grille>.carte,.grille>.tuile{content-visibility:auto;contain-intrinsic-size:auto 207px}
 .scene{height:clamp(104px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 556px),250px);cursor:pointer}.propose{min-height:0!important;height:308px;padding-top:11px}.propose h2{font-size:21px!important;flex:none}.propose .cases{margin-top:8px}.propose p{-webkit-line-clamp:2;margin-top:6px;flex:none}.propose .lien{min-height:32px;font-size:14px}.scene[hidden]+.propose{height:auto}.guichet{min-height:0}.guichet+.cote .plein{margin-top:9px}
 .ciseaux{position:absolute;z-index:4;width:46px;height:46px;pointer-events:none}.ciseaux svg{display:block}.ciseaux g{transform-origin:21px 23px;animation:lame .13s linear infinite alternate}.ciseaux .lame2{animation-name:lame2}@keyframes lame{from{transform:rotate(-5deg)}to{transform:rotate(15deg)}}@keyframes lame2{from{transform:rotate(5deg)}to{transform:rotate(-15deg)}}
+/* ===== fond noir ===== */
+:root{--r:#0c0a0b;--doux:#b5abad;--pb:#d8122b;--pc:#fff;--vb:#221e1f;--vc:#fff;--puce:#221e1f}
+html{background:#0c0a0b}body::before{background:linear-gradient(180deg,#151112 0,#0c0a0b 340px)}
+header{background:linear-gradient(180deg,#151112 82%,rgba(21,17,18,0))}.rond,header .rond{background:#262122}header .init{background:#d8122b;color:#fff}
+nav{background:rgba(30,26,27,.74);border-color:rgba(255,255,255,.13)}nav .gl{background:#d8122b}nav button[aria-current=page]{color:#fff}nav button{color:#cfc6c8}
+.duo .gl{background:#d8122b}.duo button[aria-pressed=true],.puce[aria-pressed=true]{color:#fff}.puce[aria-pressed=true]{background:#d8122b}.volets .gl{background:#d8122b}.volets{border-color:#2c2628}
+.grille>.carte,.tuile,.squel>div{border-color:#2a2526}.grille .affiche,.tuile .affiche{box-shadow:none}
+.grille .aff,.aff,.rg{background:#d8122b;color:#fff}.aff.chg,.tuile .aff.chg{background:#fff;color:#0c0a0b}.nb,.filtrer .nb{background:#d8122b;color:#fff}
+.chaine{background:#2e2829}.barre{background:#332d2e}.barre i{background:#d8122b}.avis.un button[aria-pressed=true],.grille .tuile>.avis.un button[aria-pressed=true],.grille .tuile>.avis button[aria-pressed=true]{background:#3a1218;color:#ff7183}
+.grille .tuile>.avis.txt button:first-child:not(:last-child){background:#d8122b;color:#fff}
+.jour button,.abo{border-color:#2a2526}.bloc,.sels button,.alerte{background:#1b1718}.bloc .notes div{background:#272223}.jour,.bloc,.sels small{--doux:#b5abad}.sels small{color:#b5abad}
+.squel i,.squel b{background-image:linear-gradient(100deg,#1d191a 35%,#322c2e 50%,#1d191a 65%)}.champ{background:#221e1f;color:#fff}.pas i{background:#332d2e}.pas .on{background:#d8122b}
+.billet{--pb:#d8122b;--pc:#fff}.toast{background:#2e2829}.confettis{--x:0}
+.tire{background:#2e2829;color:#b5abad}.tire.pret{color:#ff5d70}
+dialog,#feuille,.tuile>.pq{--texte:#fff;--doux:#b5abad;--pb:#d8122b;--pc:#fff;--vb:#2b2526;--vc:#fff;--puce:#2b2526;color:#fff;background:#191516}
+.ftete .rond,dialog .rond{background:#2b2526;color:#fff}.poignee{background:#4a4243}.lf+.lf,.lch{border-color:#2b2526}.lf[aria-pressed=true]{color:#ff6679}.etoile[aria-pressed=true]{color:#ff5d70}
+.actions button{color:#d6cdcf}.actions button[aria-pressed=true]{color:#ff6679}.carnet input,.carnet textarea,.pq select{background:#2b2526;color:#fff;color-scheme:dark}dialog .corps{background:#191516;color:#fff}dialog .notes div{background:#2b2526}dialog .notes b{color:#fff}
+dialog .puce[aria-pressed=true]{background:#d8122b}#feuille::backdrop,dialog::backdrop{background:rgba(0,0,0,.72)}
+/* barre en verre et touche de rouge */
+:root{--halo:linear-gradient(180deg,#520c19 0,#260a10 150px,#0c0a0b 380px)}
+html{background:#520c19}body::before{background:var(--halo),#0c0a0b}header{background:var(--halo);-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+nav{background:linear-gradient(180deg,rgba(120,18,36,.26),rgba(40,10,16,.34))!important;border:1px solid rgba(255,255,255,.2)!important;-webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(.72)!important;backdrop-filter:blur(16px) saturate(1.7) brightness(.72)!important;box-shadow:0 14px 34px -12px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.14)!important}nav button{color:#fff}
+.rond,header .rond{background:rgba(255,255,255,.13)}
+input::placeholder,textarea::placeholder{color:#a59a9d;opacity:1}
+@media(prefers-reduced-transparency:reduce){nav{background:#2a1015!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 </style></head><body>
 <header id="tete"></header><main id="vue"></main>
 <nav id="nav" hidden></nav>
@@ -943,7 +968,7 @@ debut();
  addEventListener('touchend',()=>fin(true));addEventListener('touchcancel',()=>fin(false))})();
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-09.3';
+const VERSION='2027-01-10.1';
 let touche=false;addEventListener('pointerdown',()=>{touche=true},{once:true,capture:true});
 // la nouvelle version est rangée sur l'appareil ; on ne recharge que si personne ne s'en sert, sinon elle sert à la prochaine ouverture
 async function verifierVersion(force){try{
