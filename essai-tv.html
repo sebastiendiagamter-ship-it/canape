@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Essai</title><pre id="r">…</pre><script>
+(async()=>{const r=document.getElementById('r');try{const a=performance.now(),q=await fetch('https://xmltvfr.fr/xmltv/xmltv_tnt.xml.gz');const b=await q.arrayBuffer(),u=new Uint8Array(b);let t;
+if(u[0]===31&&u[1]===139)t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();else t=new TextDecoder().decode(b);
+const x=new DOMParser().parseFromString(t,'text/xml'),P=[...x.querySelectorAll('programme')],n={};P.forEach(p=>p.querySelectorAll('category').forEach(c=>n[c.textContent]=(n[c.textContent]||0)+1));
+r.textContent=['OK '+q.status,b.byteLength,t.length,Math.round(performance.now()-a)+' ms',x.querySelectorAll('channel').length+' chaines',P.length+' programmes',P[0].getAttribute('start')+' > '+P[P.length-1].getAttribute('start'),JSON.stringify(Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,45)),
+...P.filter(p=>/T2[01]\d{4}|^\d{8}21/.test(p.getAttribute('start'))).slice(0,3).map(p=>p.outerHTML.replace(/<desc[^]*?<\/desc>/,'<desc…/>').slice(0,900))].join('\n')}catch(e){r.textContent='ECHEC '+e}})()</script></html>
