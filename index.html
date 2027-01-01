@@ -39,12 +39,20 @@ header .init{font-weight:800;background:#fff;color:#b00a1f}
 .champ{width:100%;min-height:46px;padding:0 18px;font-size:16px;border-radius:23px;background:#fff;color:var(--encre);border:0;margin-bottom:14px}
 .champ::placeholder{color:#6b585c;opacity:1}
 /* billets : encoches decoupees a la jonction de l'affiche et du texte */
-.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-@media(min-width:520px){.grille{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.grille{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+@media(min-width:640px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .carte{position:relative;text-align:left;display:block;width:100%;padding:0;overflow:hidden}
 .grille>.carte,.file>.carte,.tuile{position:relative;border-radius:16px;padding-bottom:10px;overflow:hidden}.file>.carte{width:112px}
-.grille>.carte::before,.grille>.carte::after,.file>.carte::before,.file>.carte::after,.tuile::before,.tuile::after{content:"";position:absolute;z-index:1;top:0;margin-top:calc(133.333% - 7px);width:14px;height:14px;border-radius:50%;background:var(--r)}
-.carte::before,.tuile::before{left:-7px}.carte::after,.tuile::after{right:-7px}.tuile .carte::before,.tuile .carte::after{content:none}
+/* liste : affiche a gauche, perforation verticale, texte a droite */
+.grille>.carte,.tuile{--a:112px;min-height:160px;padding:13px 12px 13px calc(var(--a) + 14px);background:repeating-linear-gradient(#e2ced1 0 3px,transparent 3px 7px) var(--a) 0/3px 100% no-repeat #fff}
+.grille>.carte{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.tuile>.carte{position:static;overflow:visible}
+.grille .affiche{position:absolute;left:0;top:0;width:var(--a);height:100%;aspect-ratio:auto}
+.grille .nom{margin:0;padding:0;border:0;font-size:16px;line-height:1.22}.grille .carte .info,.grille .tuile .info,.grille .carte .pf,.grille .tuile>:not(.carte,.affiche,.nom){margin-inline:0}
+.genre{color:var(--doux);font-size:13px;line-height:1.35;margin-top:4px}.file .genre{display:none}.grille .info{color:var(--texte);font-size:13px;margin-top:4px}
+.file>.carte::before,.file>.carte::after,.grille>.carte::before,.grille>.carte::after,.tuile::before,.tuile::after{content:"";position:absolute;z-index:1;width:14px;height:14px;border-radius:50%;background:var(--r)}
+.file>.carte::before,.file>.carte::after{top:0;margin-top:calc(133.333% - 7px)}.file>.carte::before{left:-7px}.file>.carte::after{right:-7px}
+.grille>.carte::before,.grille>.carte::after,.tuile::before,.tuile::after{left:calc(var(--a) - 6px)}.grille>.carte::before,.tuile::before{top:-7px}.grille>.carte::after,.tuile::after{bottom:-7px}
 .affiche{aspect-ratio:3/4;width:100%;background:#f5e6e8;object-fit:cover;display:flex;align-items:center;justify-content:center;text-align:center;color:#6b585c}
 .nom{font-weight:700;font-size:14px;margin:0 10px;padding-top:8px;line-height:1.25;border-top:3px dotted #e2ced1}.carte .info,.tuile .info,.carte .pf{margin-inline:10px}.carte .info,.tuile .info{font-size:12.5px}
 .tuile>:not(.carte,.affiche,.nom){margin-inline:10px}
@@ -216,7 +224,9 @@ const blocOmdb=()=>{const i=h('input',{class:'champ',id:'omdb',type:'password',v
 let encours=0;const file=[];function suite(){while(encours<6&&file.length){encours++;file.shift()().finally(()=>{encours--;suite()})}}
 function carte(o,rg){const z=h('div',{class:'pf'});
  file.push(async()=>{try{z.replaceChildren(...pastilles(dispo(await api(`/${o.type}/${o.id}/watch/providers`))))}catch{}});suite();
- return h('button',{class:'carte',onclick:()=>ouvrir(o)},affiche(o),rg?h('span',{class:'rg','aria-label':'Rang '+rg},rg):'',h('div',{class:'nom'},o.titre),h('div',{class:'info'},o.score?[o.type==='tv'?'Série':'Film',o.date.slice(0,4),o.score].filter(Boolean).join(' · '):meta(o)),z)}
+ return h('button',{class:'carte',onclick:()=>ouvrir(o)},affiche(o),rg?h('span',{class:'rg','aria-label':'Rang '+rg},rg):'',h('div',{class:'nom'},o.titre),h('div',{class:'genre'},genresDe(o)),h('div',{class:'info'},quand(o)),z)}
+const genresDe=o=>[o.type==='tv'?'Série':'Film',cg(o.g||[]).map(k=>k==='doc'?'Documentaire':GENRES[k][0]).slice(0,2).join(', ')].filter(Boolean).join(' · ');
+const quand=o=>{const d=/^\d{4}-\d\d-\d\d$/.test(o.date)?new Date(o.date+'T12:00'):null;return[d&&!isNaN(d)?d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):o.date.slice(0,4),o.score||(o.note?'★ '+o.note.toFixed(1).replace('.',','):'')].filter(Boolean).join(' · ')}
 const puce=(t,on,f)=>h('button',{class:'puce','aria-pressed':String(on),onclick:f},t);
 const REGL='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h9M15 6h3M2 14h3M9 14h9"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>';
 const tete=t=>{const b=h('button',{class:'rond','aria-label':'Réglages',onclick:()=>aller('reglages')});b.innerHTML=REGL;$('#tete').replaceChildren(h('h1',{},t),cle?h('div',{class:'haut'},profils.length>1?h('button',{class:'rond init','aria-label':'Profil : '+nomProfil()+'. Changer de profil',onclick:()=>aller('profils')},nomProfil()[0].toUpperCase()):'',b):'');return ''};
@@ -341,7 +351,7 @@ pourmoi(){const j=++jeton,n=aimes().length,t=VUES.moi??='',g=h('div',{class:'gri
  const pret=reserveMoi?.id===actif?reserveMoi.pret.filter(x=>estType(x,t)&&garde(x,t==='doc'?'99':'')&&!dejaVu(x)):[];if(pret.length){g.append(...pret.map(tuile));etat.append(h('button',{class:'plein vide',onclick:plus},'En voir plus'))}else plus()},
 avis(){const t=VUES.avisT??='',aNoter=()=>liste.filter(x=>x.vu&&!gouts[x.type+x.id]&&estType(x,t)),j=++jeton,g=h('div',{class:'grille'}),etat=h('div'),cpt=h('p',{class:'info',style:'margin-bottom:12px','aria-live':'polite'}),fini=h('button',{class:'plein',onclick:()=>aller('pourmoi')}),vus=new Set();let page=1,tm,att=aNoter();
  const maj=()=>{const n=aimes().length;cpt.textContent=n<10?n+' titre'+(n>1?'s':'')+' aimé'+(n>1?'s':'')+'. Vise au moins 10, films et séries mélangés.':n+' titres aimés. Continue si tu veux, c\'est de plus en plus précis.';fini.textContent=n<MINI?'Encore '+(MINI-n)+' à aimer':'Voir mes suggestions';fini.disabled=n<MINI;fini.style.opacity=n<MINI?.55:1};
- const tuile=x=>h('div',{class:'tuile'},affiche(x),h('div',{class:'nom'},x.titre),h('div',{class:'info'},meta(x)),boutonsAvis(x,maj));
+ const tuile=x=>h('div',{class:'tuile'},affiche(x),h('div',{class:'nom'},x.titre),h('div',{class:'genre'},genresDe(x)),h('div',{class:'info'},quand(x)),boutonsAvis(x,maj));
  const poserT=l=>g.append(...l.filter(x=>!vus.has(x.type+x.id)&&vus.add(x.type+x.id)).map(tuile));
  const plus=async()=>{etat.replaceChildren(msg('Chargement…'));try{if(att.length){poserT(att.splice(0,40))}else{const T=t==='movie'||t==='tv'?[t]:['movie','tv'],d=await Promise.all(T.map(z=>api('/discover/'+z,{sort_by:'vote_count.desc',with_genres:t==='doc'?'99':'',without_genres:z==='tv'?'10763,10764,10767':'',page})));page++;if(j!==jeton)return;const[a,b=[]]=d.map((x,i)=>x.results.map(y=>norme(y,T[i])).filter(y=>!gouts[y.type+y.id]));poserT(a.flatMap((x,i)=>b[i]?[x,b[i]]:[x]))}
    etat.replaceChildren(h('button',{class:'plein vide',onclick:plus},'D\'autres titres'))}catch(e){if(j===jeton)etat.replaceChildren(msg(e.message),h('button',{class:'plein vide',onclick:plus},'Réessayer'))}};
@@ -442,7 +452,7 @@ if(/^[\w.-]{20,}$/.test(recu.cle||'')){cle=recu.cle;ecrire('cle',cle);if(/^\w{6,
 aller('soir');
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-02.4';
+const VERSION='2027-01-02.5';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
