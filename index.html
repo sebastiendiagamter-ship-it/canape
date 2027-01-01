@@ -208,6 +208,7 @@ main.avant>*{animation-name:avant}main.arriere>*{animation-name:arriere}@keyfram
 .choix{min-width:0;flex:1 1 auto;padding:0 10px;font-size:14px;gap:7px}
 .grille>.carte,.grille>.tuile{content-visibility:auto;contain-intrinsic-size:auto 207px}
 .scene{height:clamp(104px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 556px),250px);cursor:pointer}.propose{min-height:0!important;height:308px;padding-top:11px}.propose h2{font-size:21px!important;flex:none}.propose .cases{margin-top:8px}.propose p{-webkit-line-clamp:2;margin-top:6px;flex:none}.propose .lien{min-height:32px;font-size:14px}.scene[hidden]+.propose{height:auto}.guichet{min-height:0}.guichet+.cote .plein{margin-top:9px}
+.ciseaux{position:absolute;z-index:4;width:46px;height:46px;pointer-events:none}.ciseaux svg{display:block}.ciseaux g{transform-origin:21px 23px;animation:lame .13s linear infinite alternate}.ciseaux .lame2{animation-name:lame2}@keyframes lame{from{transform:rotate(-5deg)}to{transform:rotate(15deg)}}@keyframes lame2{from{transform:rotate(5deg)}to{transform:rotate(-15deg)}}
 </style></head><body>
 <header id="tete"></header><main id="vue"></main>
 <nav id="nav" hidden></nav>
@@ -376,8 +377,13 @@ function confettis(n=34,x=innerWidth/2,y=innerHeight*.42){if(calme())return;cons
 // l'affiche s'envole vers « Ma liste »
 function voler(img){const b=$('#nav [aria-label="Ma liste"]');if(calme()||!img||!b||!img.offsetWidth||$('#fiche').open)return;const a=img.getBoundingClientRect(),c=b.getBoundingClientRect(),z=h('img',{src:img.src,alt:'',class:'vole','aria-hidden':'true',style:`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`});document.body.append(z);
  const f=z.animate([{transform:'none',opacity:1},{transform:`translate(${(c.left+c.width/2-a.left-a.width/2)*.35}px,${-30}px) scale(.5) rotate(-7deg)`,opacity:1,offset:.4},{transform:`translate(${c.left+c.width/2-a.left-a.width/2}px,${c.top+c.height/2-a.top-a.height/2}px) scale(.07) rotate(8deg)`,opacity:.5}],{duration:720,easing:'cubic-bezier(.5,0,.4,1)'});f.onfinish=f.oncancel=()=>{z.remove();anim(b,[{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:320})}}
-// le billet se déchire le long des pointillés
-function dechirer(bil){if(calme())return;const g=bil.parentNode,T=79;for(const[clip,fin]of[[`inset(0 0 ${T-1}px 0)`,'translate(-46px,-34px) rotate(-7deg)'],[`inset(calc(100% - ${T}px) 0 0 0)`,'translate(58px,120px) rotate(13deg)']]){const c=bil.cloneNode(true);c.className='billet morceau';c.setAttribute('aria-hidden','true');c.inert=true;Object.assign(c.style,{top:bil.offsetTop+'px',left:bil.offsetLeft+'px',width:bil.offsetWidth+'px',clipPath:clip});g.append(c);const a=c.animate([{transform:'none',opacity:1},{transform:clip[6]==='0'?'translate(-5px,-5px) rotate(-1deg)':'translate(7px,7px) rotate(1.500deg)',opacity:1,offset:.28},{transform:fin,opacity:0}],{duration:520,easing:'cubic-bezier(.5,0,.7,.4)',fill:'both'});a.onfinish=a.oncancel=()=>c.remove()}}
+// le billet est découpé aux ciseaux le long des pointillés, puis le talon tombe
+const CISEAUX='<svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke-linecap="round"><g class="lame1"><path d="M21 23L43 15.500" stroke="#1c0a0d" stroke-width="4.5"/><path d="M21 23l-6.500 4" stroke="#1c0a0d" stroke-width="3"/><circle cx="9.500" cy="30.500" r="5.500" stroke="#ffd48a" stroke-width="3.6"/></g><g class="lame2"><path d="M21 23l22 7.500" stroke="#3a1c21" stroke-width="4.5"/><path d="M21 23l-6.500-4" stroke="#3a1c21" stroke-width="3"/><circle cx="9.500" cy="15.500" r="5.500" stroke="#ffd48a" stroke-width="3.6"/></g><circle cx="21" cy="23" r="2" fill="#fff"/></svg>';
+function dechirer(bil){if(calme())return;const g=bil.parentNode,W=bil.offsetWidth,Hb=bil.offsetHeight,y=Hb-79,D=860,n=Math.round(W/11),dents=[...Array(n+1)].map((_,i)=>[i*W/n,y+(i%2?2.5:-2.5)]),pts=l=>l.map(([a,b])=>a.toFixed(1)+'px '+b.toFixed(1)+'px').join();
+ const piece=(clip,k,orig)=>{const c=bil.cloneNode(true);c.className='billet morceau';c.setAttribute('aria-hidden','true');c.inert=true;Object.assign(c.style,{top:bil.offsetTop+'px',left:bil.offsetLeft+'px',width:W+'px',height:Hb+'px',transition:'none',transformOrigin:orig,clipPath:'polygon('+clip+')'});g.append(c);const a=c.animate(k,{duration:D,fill:'both'});a.onfinish=a.oncancel=()=>c.remove()};
+ piece('0 0,'+W+'px 0,'+pts([...dents].reverse()),[{transform:'none',opacity:1},{transform:'none',opacity:1,offset:.56,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translateY(-46px) rotate(-3deg)',opacity:0}],'50% 50%');
+ piece(pts(dents.map(([a,b])=>[a,b-1.5]))+','+W+'px '+Hb+'px,0 '+Hb+'px',[{transform:'none',opacity:1,offset:0,easing:'linear'},{transform:'rotate(-3.500deg)',opacity:1,offset:.5,easing:'cubic-bezier(.45,0,.9,.6)'},{transform:'translate(-18px,170px) rotate(-19deg)',opacity:0}],`100% ${y}px`);
+ const z=h('div',{class:'ciseaux','aria-hidden':'true',style:`top:${bil.offsetTop+y-23}px;left:${bil.offsetLeft-30}px`});z.innerHTML=CISEAUX;g.append(z);const a=z.animate([{transform:'none',opacity:0},{transform:`translateX(${W*.06}px)`,opacity:1,offset:.08},{transform:`translateX(${W*.96}px)`,opacity:1,offset:.9},{transform:`translateX(${W+14}px)`,opacity:0}],{duration:D*.56,easing:'linear',fill:'both'});a.onfinish=a.oncancel=()=>z.remove()}
 function compter(e,n){if(calme())return;const t0=performance.now(),D=750,f=t=>{if(!e.isConnected)return;const p=Math.min(1,(t-t0)/D);e.textContent=Math.round(n*(1-(1-p)**3))+' %';if(p<1)requestAnimationFrame(f)};e.textContent='0 %';requestAnimationFrame(f);setTimeout(()=>{e.textContent=n+' %'},D+250)}
 // feuille qui monte du bas ; fin() est appelée à la fermeture, quel que soit le moyen
 let finFeuille=null;
@@ -558,7 +564,7 @@ soir(){const S=soir,img=h('img',{class:'ecran',alt:'',hidden:true}),sc=h('div',{
    return{T,o,moi,G}};
  // le billet suivant est choisi pendant qu'on lit celui-ci
  const avancer=()=>{const p=tirage().then(async x=>{if(x.o){const u=urlFond(x.o);if(u)new Image().src=u;await details(x.T,x.o.id)}return x});p.catch(()=>{});S.avance={k:cleT(),p}};
- const tirer=async()=>{const j=++jeton;scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(!img.hidden&&!bil.classList.contains('parti')&&bil.offsetHeight){dechirer(bil);if(!calme())bil.style.transition='none'}sc.classList.remove('ouvert');bil.classList.remove('arrive');bil.classList.add('parti');const attente=pause(img.hidden?100:420);
+ const tirer=async()=>{const j=++jeton;scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(!img.hidden&&!bil.classList.contains('parti')&&bil.offsetHeight){dechirer(bil);if(!calme())bil.style.transition='none'}sc.classList.remove('ouvert');bil.classList.remove('arrive');bil.classList.add('parti');const attente=pause(img.hidden||calme()?100:800);
   const dire=(m,b)=>{if(j===jeton){sc.hidden=true;txt.replaceChildren(msg(m),h('div',{class:'talon'},h('i'),h('button',{class:'plein',onclick:tirer},b||'Réessayer')));bil.classList.remove('parti');bil.classList.add('arrive')}};
   S.cur=null;try{await chargerPf();const k=cleT(),av=S.avance;S.avance=null;let R=av?.k===k?await av.p.catch(()=>null):null;if(R&&(!R.o||S.vus.has(R.T+R.o.id)||gouts[R.T+R.o.id]||enPause({type:R.T,id:R.o.id})))R=null;R??=await tirage();if(j!==jeton)return;if(R.err)return dire(R.err);const{T,o,moi,G}=R;
    if(j!==jeton)return;if(!o){S.vus.clear();return dire('Tu as fait le tour !','Recommencer')}
@@ -937,7 +943,7 @@ debut();
  addEventListener('touchend',()=>fin(true));addEventListener('touchcancel',()=>fin(false))})();
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-09.2';
+const VERSION='2027-01-09.3';
 let touche=false;addEventListener('pointerdown',()=>{touche=true},{once:true,capture:true});
 // la nouvelle version est rangée sur l'appareil ; on ne recharge que si personne ne s'en sert, sinon elle sert à la prochaine ouverture
 async function verifierVersion(force){try{
