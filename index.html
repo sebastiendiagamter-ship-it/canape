@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Canapé</title>
+<meta name="theme-color" content="#13211f"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Canapé">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#13211f;--carte:#1e332f;--trait:#35504a;--texte:#f5eedd;--doux:#b3c2b8;--or:#f4b93a;--encre:#1b1503}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--fond);color:var(--texte);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;font-weight:800}
+h1{font-size:30px}h2{font-size:25px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+main{max-width:900px;margin:auto;padding:18px 16px}
+.tete{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.rond{width:44px;height:44px;border-radius:50%;background:var(--carte);font-size:20px}
+.puces{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.puce{min-height:44px;padding:8px 14px;border-radius:22px;background:var(--carte);border:1px solid var(--trait);font-size:15px}
+.puce[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--encre);font-weight:600}
+.champ{width:100%;min-height:50px;padding:0 16px;font-size:17px;border-radius:12px;background:var(--carte);border:1px solid var(--trait);margin-bottom:14px}
+.champ::placeholder{color:var(--doux)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
+.carte{text-align:left;display:block;width:100%;padding:0}
+.affiche{aspect-ratio:2/3;width:100%;border-radius:10px;background:var(--carte);object-fit:cover;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;color:var(--doux)}
+.nom{font-weight:600;margin-top:8px;line-height:1.25}.info{color:var(--doux);font-size:14px}
+.pf{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-height:22px}
+.pf span{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;color:#fff}
+.pf .non{background:none;color:var(--doux);padding:2px 0;font-weight:400}
+.plein{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;min-height:52px;border-radius:12px;background:var(--or);color:var(--encre);font-weight:700;margin-top:12px;padding:10px 14px;text-align:center;text-decoration:none}
+.vide{background:var(--carte);color:var(--texte);border:1px solid var(--trait)}
+.msg{color:var(--doux);padding:22px 0}
+label,.lab{display:block;font-weight:600;margin:6px 0 8px}
+nav{position:fixed;inset:auto 0 0;background:#0e1917;border-top:1px solid var(--trait);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;min-height:62px;font-size:13px;color:var(--doux)}nav b{display:block;font-size:20px;line-height:1.2;font-weight:400}
+nav button[aria-current=page]{color:var(--or);font-weight:700}
+dialog{border:0;padding:0;background:var(--fond);color:inherit;width:100%;max-width:620px;height:100%;max-height:100%;margin:auto;overflow:auto}
+dialog::backdrop{background:#000b}
+.fond{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--carte)}
+.corps{padding:18px 16px calc(30px + env(safe-area-inset-bottom))}.corps p{margin-top:12px}
+.fermer{position:sticky;top:calc(10px + env(safe-area-inset-top));float:right;margin:10px;z-index:2;background:#0e1917}
+.choix{display:grid;grid-template-columns:120px 1fr;gap:16px;margin-top:18px}
+ol{padding-left:22px}li{margin:8px 0}a{color:var(--or)}
+footer{font-size:13px;color:var(--doux);margin-top:34px}
+</style></head><body>
+<main id="vue"></main>
+<nav id="nav" hidden></nav>
+<dialog id="fiche" aria-label="Détail"></dialog>
+<script>
+'use strict';
+const API='https://api.themoviedb.org/3',IMG='https://image.tmdb.org/t/p/';
+const $=s=>document.querySelector(s);
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('canape.'+k))??d}catch{return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem('canape.'+k,JSON.stringify(v));return true}catch{return false}};
+function h(t,a={},...c){const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(v==null||v===false)continue;if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}e.append(...c.flat().filter(x=>x!=null&&x!==false));return e}
+
+// re : noms exacts chez TMDB ; ids : repli si la liste ne répond pas
+const PF=[
+ {id:'netflix',nom:'Netflix',c:'#b80710',re:/^netflix( standard with ads| basic with ads)?$/i,ids:[8],url:t=>'https://www.netflix.com/search?q='+t},
+ {id:'canal',nom:'Canal+',c:'#000',re:/^canal ?\+( (séries|series|cinéma|cinema))?$/i,ids:[381],home:'https://www.canalplus.com/'},
+ {id:'prime',nom:'Prime Video',c:'#0b66a8',re:/^amazon prime video( with ads)?$/i,ids:[119],url:t=>'https://www.primevideo.com/search?phrase='+t},
+ {id:'disney',nom:'Disney+',c:'#2536a0',re:/^disney ?(\+|plus)$/i,ids:[337],home:'https://www.disneyplus.com/fr-fr'},
+ {id:'apple',nom:'Apple TV',c:'#5b5b60',re:/^apple tv( ?\+| plus)?$/i,ids:[350],url:t=>'https://tv.apple.com/fr/search?term='+t},
+ {id:'paramount',nom:'Paramount+',c:'#0052cc',re:/^paramount ?(\+|plus)( premium| basic with ads| standard)?$/i,ids:[531],home:'https://www.paramountplus.com/fr/'}];
+let cle=lire('cle',''),mes=lire('pf',PF.map(p=>p.id)),liste=lire('liste',[]),vue='soir',idsPf=null;
+const cache=new Map();
+async function api(ch,p={}){
+ const u=new URL(API+ch);u.searchParams.set('language','fr-FR');
+ for(const[k,v]of Object.entries(p))if(v!=null&&v!=='')u.searchParams.set(k,v);
+ const o={};if(cle.length>60)o.headers={Authorization:'Bearer '+cle};else u.searchParams.set('api_key',cle);
+ const k=u.href;if(cache.has(k))return cache.get(k);
+ let r;try{r=await fetch(u,o)}catch{throw Error('Pas de connexion. Vérifie ton réseau, puis réessaie.')}
+ if(r.status===401)throw Error('La clé TMDB est refusée. Vérifie-la dans les réglages ⚙︎.');
+ if(r.status===429)throw Error('Trop de demandes d\'un coup. Réessaie dans quelques secondes.');
+ if(!r.ok)throw Error('Le service de films ne répond pas. Réessaie dans un moment.');
+ const j=await r.json();cache.set(k,j);return j}
+async function chargerPf(){
+ if(idsPf)return;const l=await Promise.all(['movie','tv'].map(t=>api('/watch/providers/'+t,{watch_region:'FR'})));
+ const tous=l.flatMap(x=>x.results||[]);idsPf={};
+ // l'identifiant 2 est la boutique Apple (location/achat), pas l'abonnement
+ for(const p of PF){const s=new Set(tous.filter(x=>x.provider_id!==2&&p.re.test(x.provider_name.trim())).map(x=>x.provider_id));idsPf[p.id]=s.size?[...s]:p.ids}}
+const filtre=ids=>({watch_region:'FR',with_watch_providers:ids.flatMap(i=>idsPf[i]).join('|'),with_watch_monetization_types:'flatrate|free|ads'});
+const actives=()=>PF.filter(p=>mes.includes(p.id));
+function dispo(w){const f=w?.results?.FR||{},s=new Set([...(f.flatrate||[]),...(f.free||[]),...(f.ads||[])].map(x=>x.provider_id));return PF.filter(p=>idsPf[p.id].some(i=>s.has(i)))}
+const norme=(x,t)=>({id:x.id,type:x.media_type||t,titre:x.title||x.name||'Sans titre',date:x.release_date||x.first_air_date||'',note:x.vote_average||0,img:x.poster_path||''});
+const jour=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
+const meta=o=>[o.type==='tv'?'Série':'Film',o.date.slice(0,4),o.note?'★ '+o.note.toFixed(1).replace('.',','):''].filter(Boolean).join(' · ');
+const pastilles=l=>l.length?l.map(p=>h('span',{style:'background:'+p.c},p.nom)):[h('span',{class:'non'},'Pas sur ces plateformes')];
+const affiche=(o,t='w342')=>o.img?h('img',{class:'affiche',src:IMG+t+o.img,alt:'',loading:'lazy'}):h('div',{class:'affiche'},'Sans affiche');
+// file d'attente : 6 demandes de disponibilité à la fois
+let encours=0;const file=[];function suite(){while(encours<6&&file.length){encours++;file.shift()().finally(()=>{encours--;suite()})}}
+function carte(o){const z=h('div',{class:'pf'});
+ file.push(async()=>{try{z.replaceChildren(...pastilles(dispo(await api(`/${o.type}/${o.id}/watch/providers`))))}catch{}});suite();
+ return h('button',{class:'carte',onclick:()=>ouvrir(o)},affiche(o),h('div',{class:'nom'},o.titre),h('div',{class:'info'},meta(o)),z)}
+const puce=(t,on,f)=>h('button',{class:'puce','aria-pressed':String(on),onclick:f},t);
+const tete=t=>h('div',{class:'tete'},h('h1',{},t),h('button',{class:'rond','aria-label':'Réglages',onclick:()=>aller('reglages')},'⚙︎'));
+const msg=t=>h('p',{class:'msg',role:'status'},t);
+const pied=()=>h('footer',{},'Disponibilités en France : JustWatch. Cette appli utilise l\'API TMDB mais n\'est ni approuvée ni certifiée par TMDB.');
+
+const ONGLETS=[['soir','🍿','Ce soir'],['neuf','✨','Nouveautés'],['cherche','🔍','Chercher'],['liste','🔖','Ma liste']];
+function aller(v){vue=v;if(!cle&&v!=='reglages')v=vue='reglages';file.length=0;
+ $('#nav').hidden=!cle;$('#nav').replaceChildren(...ONGLETS.map(([i,e,t])=>h('button',{'aria-current':i===v?'page':null,onclick:()=>aller(i)},h('b',{'aria-hidden':'true'},e),t)));
+ scrollTo(0,0);VUES[v]()}
+const poser=(...c)=>$('#vue').replaceChildren(...c,pied());
+
+const HUM=[['Peu importe','',''],['Rire','35','35'],['Action','28|12','10759'],['Frissons','27|53','9648|80'],['Émotion','18|10749','18'],['Évasion','878|14','10765'],['En famille','10751','10751'],['Documentaire','99','99']];
+const soir={type:'movie',hum:0,court:false,vus:new Set()};
+let jeton=0;
+const VUES={
+soir(){const res=h('div',{'aria-live':'polite'});
+ const re=()=>{jeton++;soir.vus.clear();VUES.soir()};
+ const tirer=async()=>{const j=++jeton;res.replaceChildren(msg('Je cherche…'));try{
+   await chargerPf();const s=soir,p={...filtre(mes),with_genres:HUM[s.hum][s.type==='tv'?2:1],'vote_average.gte':6.5,'vote_count.gte':s.type==='tv'?80:200,sort_by:'popularity.desc','with_runtime.lte':s.type==='movie'&&s.court?100:null,'with_runtime.gte':s.type==='movie'?60:null};
+   const a=await api('/discover/'+s.type,p),n=Math.min(a.total_pages||0,10);
+   if(!n){if(j===jeton)res.replaceChildren(msg('Rien trouvé avec ces choix. Essaie une autre envie.'));return}
+   const exclus=new Set([...liste.filter(x=>x.vu).map(x=>x.type+x.id),...s.vus]);let o;
+   for(let i=0;i<6&&!o;i++){const q=i===5?a:await api('/discover/'+s.type,{...p,page:1+Math.floor(Math.random()*n)});const l=q.results.filter(x=>!exclus.has(s.type+x.id));o=l[Math.floor(Math.random()*l.length)]}
+   if(j!==jeton)return;
+   if(!o){s.vus.clear();res.replaceChildren(msg('Tu as fait le tour ! Appuie encore pour recommencer.'));return}
+   s.vus.add(s.type+o.id);const x=norme(o,s.type),z=h('div',{class:'pf'});
+   res.replaceChildren(h('div',{class:'choix'},affiche(x),h('div',{},h('h2',{},x.titre),h('div',{class:'info',style:'margin-top:6px'},meta(x)),z)),h('p',{style:'margin-top:12px'},(o.overview||'Pas de résumé en français.').slice(0,260)+(o.overview?.length>260?'…':'')),h('button',{class:'plein',onclick:()=>ouvrir(x)},'Voir la fiche'));
+   btn.textContent='Une autre idée';btn.className='plein vide';
+   z.replaceChildren(...pastilles(dispo(await api(`/${x.type}/${x.id}/watch/providers`))));
+  }catch(e){if(j===jeton)res.replaceChildren(msg(e.message))}};
+ const btn=h('button',{class:'plein',onclick:tirer},'Trouve-moi quelque chose');
+ poser(tete('On regarde quoi ?'),
+  h('div',{class:'puces'},puce('Un film',soir.type==='movie',()=>{soir.type='movie';re()}),puce('Une série',soir.type==='tv',()=>{soir.type='tv';re()}),soir.type==='movie'&&puce('Moins de 1 h 40',soir.court,()=>{soir.court=!soir.court;re()})||''),
+  h('div',{class:'lab'},'Ton envie'),h('div',{class:'puces'},HUM.map((x,i)=>puce(x[0],soir.hum===i,()=>{soir.hum=i;re()}))),btn,res)},
+neuf(){const e=VUES.etat??={type:'movie',pf:''};if(e.pf&&!mes.includes(e.pf))e.pf='';
+ const g=h('div',{class:'grille'}),etat=h('div'),j=++jeton;let page=1;const vus=new Set();
+ const plus=async()=>{etat.replaceChildren(msg('Chargement…'));try{await chargerPf();
+   const p=e.type==='movie'?{'primary_release_date.gte':jour(-365),'primary_release_date.lte':jour(0),'vote_count.gte':5}:{'air_date.gte':jour(-60),'air_date.lte':jour(0),without_genres:'10763,10764,10766,10767'};
+   const r=await api('/discover/'+e.type,{...filtre(e.pf?[e.pf]:mes),...p,sort_by:e.type==='movie'?'primary_release_date.desc':'popularity.desc',page});
+   if(j!==jeton)return;const l=r.results.filter(x=>!vus.has(x.id));l.forEach(x=>vus.add(x.id));g.append(...l.map(x=>carte(norme(x,e.type))));
+   etat.replaceChildren(...(!vus.size?[msg('Aucune sortie récente trouvée ici.')]:page<r.total_pages?[h('button',{class:'plein vide',onclick:()=>{page++;plus()}},'En voir plus')]:[]))
+  }catch(x){if(j===jeton)etat.replaceChildren(msg(x.message),h('button',{class:'plein vide',onclick:plus},'Réessayer'))}};
+ const ch=(k,v)=>()=>{e[k]=v;aller('neuf')};
+ poser(tete('Nouveautés'),h('div',{class:'puces'},puce('Films',e.type==='movie',ch('type','movie')),puce('Séries',e.type==='tv',ch('type','tv'))),
+  h('div',{class:'puces'},puce('Toutes',!e.pf,ch('pf','')),actives().map(p=>puce(p.nom,e.pf===p.id,ch('pf',p.id)))),
+  h('p',{class:'info',style:'margin-bottom:14px'},e.type==='movie'?'Films sortis depuis un an, du plus récent au plus ancien.':'Séries avec des épisodes diffusés ces deux derniers mois.'),g,etat);plus()},
+cherche(){const g=h('div',{class:'grille'}),etat=h('div',{},msg('Tape un titre : tu verras tout de suite où le regarder.'));let t;
+ const go=async q=>{const j=++jeton;file.length=0;if(q.length<2){g.replaceChildren();etat.replaceChildren();return}
+  etat.replaceChildren(msg('Je cherche…'));try{await chargerPf();const r=await api('/search/multi',{query:q,include_adult:'false'});if(j!==jeton)return;
+   const l=r.results.filter(x=>x.media_type==='movie'||x.media_type==='tv');g.replaceChildren(...l.map(x=>carte(norme(x))));etat.replaceChildren(...(l.length?[]:[msg('Aucun titre trouvé. Vérifie l\'orthographe.')]))
+  }catch(e){if(j===jeton){g.replaceChildren();etat.replaceChildren(msg(e.message))}}};
+ const i=h('input',{class:'champ',type:'search','aria-label':'Titre du film ou de la série',placeholder:'Un film, une série…',autocomplete:'off',enterkeyhint:'search',oninput:()=>{clearTimeout(t);t=setTimeout(()=>{if(i.isConnected)go(i.value.trim())},350)}});
+ jeton++;poser(tete('Où le voir ?'),i,etat,g);i.focus()},
+async liste(){const j=++jeton,vu=!!VUES.vu,l=liste.filter(x=>!!x.vu===vu),f=v=>()=>{VUES.vu=v;aller('liste')},g=h('div',{class:'grille'});
+ poser(tete('Ma liste'),h('div',{class:'puces'},puce('À voir ('+liste.filter(x=>!x.vu).length+')',!vu,f(false)),puce('Déjà vus ('+liste.filter(x=>x.vu).length+')',vu,f(true))),l.length?g:msg(vu?'Rien ici pour l\'instant.':'Ta liste est vide. Ouvre une fiche et appuie sur « Ajouter à ma liste ».'));
+ try{await chargerPf()}catch{idsPf??=null}
+ if(j===jeton)g.replaceChildren(...l.map(carte))},
+reglages(){jeton++;const et=h('p',{role:'alert',class:'info'});
+ const i=h('input',{class:'champ',id:'cle',type:'password',value:cle,autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:'Colle ta clé ici'});
+ const ok=h('button',{class:'plein',onclick:async()=>{const a=cle,v=i.value.trim();if(!v){et.textContent='Colle d\'abord ta clé.';return}cle=v;cache.clear();idsPf=null;et.textContent='Vérification…';
+  try{await chargerPf()}catch(e){cle=a;et.textContent=e.message;return}
+  if(!ecrire('cle',cle)){et.textContent='Le téléphone refuse l\'enregistrement (navigation privée ?).';return}aller('soir')}},cle?'Enregistrer la clé':'Commencer');
+ const ps=h('div',{class:'puces'}),dess=()=>ps.replaceChildren(...PF.map(p=>puce(p.nom,mes.includes(p.id),()=>{const n=mes.includes(p.id)?mes.filter(x=>x!==p.id):[...mes,p.id];if(!n.length)return;mes=n;ecrire('pf',mes);soir.vus.clear();dess()})));dess();
+ poser(h('h1',{style:'margin-bottom:14px'},cle?'Réglages':'Canapé'),!cle?h('p',{style:'margin-bottom:16px'},'Tous tes films et séries au même endroit. Il manque juste une clé gratuite pour recevoir le catalogue.'):'',
+  h('div',{class:'lab'},'Mes abonnements'),ps,h('label',{for:'cle'},'Clé TMDB'),i,
+  h('ol',{class:'info'},h('li',{},'Crée un compte gratuit sur ',h('a',{href:'https://www.themoviedb.org/signup',target:'_blank',rel:'noopener'},'themoviedb.org')),h('li',{},'Ouvre ',h('a',{href:'https://www.themoviedb.org/settings/api',target:'_blank',rel:'noopener'},'la page API'),' et demande une clé pour un usage personnel.'),h('li',{},'Copie la « clé d\'API », puis colle-la ici. Elle reste sur ce téléphone.')),ok,et)}};
+
+function ouvrir(o){const d=$('#fiche'),z=h('div',{class:'corps'},h('h2',{},o.titre),msg('Chargement…'));
+ const x=h('button',{class:'rond fermer','aria-label':'Fermer',onclick:()=>d.close()},'✕');
+ d.replaceChildren(x,z);if(!d.open)d.showModal();d.scrollTop=0;d.dataset.k=o.type+o.id;document.body.style.overflow='hidden';
+ (async()=>{try{await chargerPf();const r=await api(`/${o.type}/${o.id}`,{append_to_response:'credits,videos,watch/providers',include_video_language:'fr,en'});
+  if(d.dataset.k!==o.type+o.id)return;const w=r['watch/providers'],l=dispo(w),q=encodeURIComponent(o.titre);
+  const du=o.type==='tv'?(r.number_of_seasons?r.number_of_seasons+(r.number_of_seasons>1?' saisons':' saison'):''):r.runtime?Math.floor(r.runtime/60)+' h '+String(r.runtime%60).padStart(2,'0'):'';
+  const v=(r.videos?.results||[]).filter(y=>y.site==='YouTube'&&y.type==='Trailer').sort((a,b)=>(b.iso_639_1==='fr')-(a.iso_639_1==='fr'))[0];
+  const loc=[...new Set([...(w?.results?.FR?.rent||[]),...(w?.results?.FR?.buy||[])].map(y=>y.provider_name))];
+  const act=h('div');const dess=()=>{const e=liste.find(y=>y.id===o.id&&y.type===o.type);
+   const maj=f=>()=>{const av=liste;liste=f();if(!ecrire('liste',liste)){liste=av;act.append(msg('Enregistrement impossible sur ce téléphone.'));return}dess()};
+   const sans=()=>liste.filter(y=>!(y.id===o.id&&y.type===o.type));
+   act.replaceChildren(h('button',{class:'plein vide',onclick:maj(()=>e&&!e.vu?sans():[{...o,vu:false},...sans()])},e&&!e.vu?'✓ Dans ma liste (retirer)':'Ajouter à ma liste'),h('button',{class:'plein vide',onclick:maj(()=>e?.vu?sans():[{...o,vu:true},...sans()])},e?.vu?'✓ Déjà vu (annuler)':'Déjà vu'))};dess();
+  const liens=l.map(p=>h('a',{class:'plein',href:p.url?p.url(q):p.home,target:'_blank',rel:'noopener',onclick:()=>{if(!p.url)navigator.clipboard?.writeText(o.titre).catch(()=>{})}},'Ouvrir '+p.nom,p.url?'':h('small',{style:'display:block;font-weight:400'},'Titre copié, à coller dans la recherche')));
+  z.replaceChildren(h('h2',{},o.titre),h('div',{class:'info',style:'margin-top:6px'},[meta(o),du,(r.genres||[]).map(y=>y.name).join(', ')].filter(Boolean).join(' · ')),
+   h('p',{},r.overview||'Pas de résumé en français.'),r.credits?.cast?.length?h('p',{class:'info'},'Avec '+r.credits.cast.slice(0,5).map(y=>y.name).join(', ')):'',
+   ...(l.length?liens:[h('p',{},h('strong',{},'Pas inclus dans ces six abonnements en ce moment.'))]),!l.length&&loc.length?h('p',{class:'info'},'En location ou à l\'achat : '+loc.slice(0,6).join(', ')):'',
+   v?h('a',{class:'plein vide',href:'https://www.youtube.com/watch?v='+encodeURIComponent(v.key),target:'_blank',rel:'noopener'},'Bande-annonce'):'',act);
+  if(r.backdrop_path)z.before(h('img',{class:'fond',src:IMG+'w780'+r.backdrop_path,alt:''}))
+ }catch(e){z.replaceChildren(h('h2',{},o.titre),msg(e.message),h('button',{class:'plein vide',onclick:()=>ouvrir(o)},'Réessayer'))}})()}
+$('#fiche').addEventListener('close',()=>{document.body.style.overflow='';if(vue==='liste')aller('liste')});
+aller('soir');
+</script></body></html>
