@@ -221,4 +221,14 @@ const recue=location.hash.startsWith('#cle=')?extraire(location.hash):'';
 if(location.hash)history.replaceState(null,'',location.pathname);
 if(/^[\w.-]{20,}$/.test(recue)){cle=recue;ecrire('cle',cle)}
 aller('soir');
+
+// mise à jour automatique : changer VERSION à chaque mise en ligne
+const VERSION='2027-01-01.3';
+async function verifierVersion(){try{
+  const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
+  if(!v||v===VERSION||$('#fiche').open||vue==='reglages'||vue==='cherche')return;
+  if(sessionStorage.getItem('canape.maj')===v)return;
+  sessionStorage.setItem('canape.maj',v);location.reload()}catch{}}
+verifierVersion();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifierVersion()});
 </script></body></html>
