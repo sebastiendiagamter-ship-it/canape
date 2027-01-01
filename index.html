@@ -109,6 +109,13 @@ ol{padding-left:22px}li{margin:8px 0}a{color:inherit}a.plein{color:var(--pc)}a.v
 footer{font-size:13px;color:var(--doux);margin-top:30px}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 @media(prefers-reduced-transparency:reduce){header,nav{background:#8c0414;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* tickets de taille identique : hauteur fixe, textes longs coupes proprement (complets dans la fiche) */
+.grille>.carte,.tuile{height:232px;min-height:0}.grille>.carte.tele{height:166px;min-height:0}
+.tuile{display:flex;flex-direction:column;align-items:stretch}.tuile>.carte{flex:none}.tuile>.avis{margin-top:auto}
+.nom,.raison,.propose h2,.propose p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.propose p{-webkit-line-clamp:3}.propose .raison,.file .nom{-webkit-line-clamp:1}
+.grille .genre,.grille .info,.file .info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.carte .pf{flex-wrap:wrap;overflow:hidden;max-height:42px}.tuile .pf,.file .pf{max-height:19px}.carte .pf span{flex:none}
+.file>.carte{height:216px}
+.propose{display:flex;flex-direction:column;align-items:stretch;min-height:362px}.propose .talon{margin-top:auto}.propose .lien{align-self:flex-start}.scene[hidden]+.propose{min-height:0}
 </style></head><body>
 <header id="tete"></header><main id="vue"></main>
 <nav id="nav" hidden></nav>
@@ -232,7 +239,7 @@ function carte(o,rg){const z=h('div',{class:'pf'});
  file.push(async()=>{try{z.replaceChildren(...pastilles(dispo(await api(`/${o.type}/${o.id}/watch/providers`))))}catch{}});suite();
  return h('button',{class:'carte',onclick:()=>ouvrir(o)},affiche(o),rg?h('span',{class:'rg','aria-label':'Rang '+rg},rg):'',h('div',{class:'nom'},o.titre),h('div',{class:'genre'},genresDe(o)),h('div',{class:'info'},quand(o)),z)}
 const genresDe=o=>[o.type==='tv'?'Série':'Film',cg(o.g||[]).map(k=>k==='doc'?'Documentaire':GENRES[k][0]).slice(0,2).join(', ')].filter(Boolean).join(' · ');
-const quand=o=>{const d=/^\d{4}-\d\d-\d\d$/.test(o.date)?new Date(o.date+'T12:00'):null;return[d&&!isNaN(d)?d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):o.date.slice(0,4),o.score||(o.note?'★ '+o.note.toFixed(1).replace('.',','):'')].filter(Boolean).join(' · ')}
+const quand=o=>{const d=/^\d{4}-\d\d-\d\d$/.test(o.date)?new Date(o.date+'T12:00'):null;return[d&&!isNaN(d)?d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):o.date.slice(0,4),o.score||(o.note?'★ '+o.note.toFixed(1).replace('.',','):'')].filter(Boolean).join(' · ')}
 const puce=(t,on,f)=>h('button',{class:'puce','aria-pressed':String(on),onclick:f},t);
 const REGL='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6h9M15 6h3M2 14h3M9 14h9"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>';
 const tete=t=>{const b=h('button',{class:'rond','aria-label':'Réglages',onclick:()=>aller('reglages')});b.innerHTML=REGL;$('#tete').replaceChildren(h('h1',{},t),cle?h('div',{class:'haut'},profils.length>1?h('button',{class:'rond init','aria-label':'Profil : '+nomProfil()+'. Changer de profil',onclick:()=>aller('profils')},nomProfil()[0].toUpperCase()):'',b):'');return ''};
@@ -447,9 +454,9 @@ async function tvTmdb(p){if(p.k!=='f'&&p.k!=='s')return null;const k=p.k+plat(p.
   ok=x=>plat(x.title||x.name)===n||plat(x.original_title||x.original_name)===n,an=x=>+(x.release_date||x.first_air_date||'').slice(0,4),f=p.k==='f'&&p.y?l.find(x=>ok(x)&&Math.abs(an(x)-p.y)<=2):l.find(ok);
   const K=Object.keys(tvm);if(K.length>500)K.slice(0,200).forEach(z=>delete tvm[z]);tvm[k]=f?leger(norme(f,t)):0;ecrire('tvm',tvm);return tvm[k]||null}
 const marqueTv=o=>!o?'':gouts[o.type+o.id]?.a>0?'♥ Tu as aimé':liste.some(y=>!y.vu&&y.id===o.id&&y.type===o.type)?'Dans ta liste':dejaVu(o)?'Déjà vu':'';
-function carteTv(p,C){const now=Date.now()/6e4,im=p.i?h('img',{class:'affiche',src:p.i,alt:'',loading:'lazy',onerror:()=>im.replaceWith(h('div',{class:'affiche'},C.n))}):h('div',{class:'affiche'},C.n);let img=im;const inf=h('div',{class:'info'}),mq=h('div',{class:'marque'});
- const b=h('button',{class:'carte tele',onclick:()=>ficheTv(p,C)},img,h('div',{class:'chaine'},C.n),h('div',{class:'nom'},p.t),h('div',{class:'genre'},[GTV[p.k]||p.g.split(', ')[0],p.k==='f'&&p.y,dureeTv(p)].filter(Boolean).join(' · ')),h('div',{class:'heure'},hm(p.a)+' – '+hm(p.b)),p.a<=now&&p.b>now?h('div',{class:'barre',role:'img','aria-label':'Commencé depuis '+Math.round(now-p.a)+' minutes'},h('i',{style:'width:'+Math.round((now-p.a)/(p.b-p.a)*100)+'%'})):'',inf,mq);
- if(p.k==='f'||p.k==='s')file.push(async()=>{try{const o=await tvTmdb(p);if(!o)return;if(o.img){const n=affiche(o);b.querySelector('.affiche')?.replaceWith(n)}if(o.note)inf.textContent='★ '+o.note.toFixed(1).replace('.',',');mq.textContent=marqueTv(o)}catch{}}),suite();return b}
+function carteTv(p,C){const now=Date.now()/6e4,im=p.i?h('img',{class:'affiche',src:p.i,alt:'',loading:'lazy',onerror:()=>im.replaceWith(h('div',{class:'affiche'},C.n))}):h('div',{class:'affiche'},C.n);let img=im;const inf=h('div',{class:'info'});
+ const b=h('button',{class:'carte tele',onclick:()=>ficheTv(p,C)},img,h('div',{class:'chaine'},C.n),h('div',{class:'nom'},p.t),h('div',{class:'genre'},[GTV[p.k]||p.g.split(', ')[0],p.k==='f'&&p.y,dureeTv(p)].filter(Boolean).join(' · ')),h('div',{class:'heure'},hm(p.a)+' – '+hm(p.b)),p.a<=now&&p.b>now?h('div',{class:'barre',role:'img','aria-label':'Commencé depuis '+Math.round(now-p.a)+' minutes'},h('i',{style:'width:'+Math.round((now-p.a)/(p.b-p.a)*100)+'%'})):'',inf);
+ if(p.k==='f'||p.k==='s')file.push(async()=>{try{const o=await tvTmdb(p);if(!o)return;if(o.img){const n=affiche(o);b.querySelector('.affiche')?.replaceWith(n)}inf.textContent=[o.note?'★ '+o.note.toFixed(1).replace('.',','):'',marqueTv(o)].filter(Boolean).join(' · ')}catch{}}),suite();return b}
 function ficheTv(p,C){const d=$('#fiche'),act=h('div'),k='tv'+p.c+'-'+p.a;
  d.replaceChildren(h('button',{class:'rond fermer','aria-label':'Fermer',onclick:()=>d.close()},'✕'),...(p.i?[h('img',{class:'fond',src:p.i,alt:'',onerror:e=>e.target.remove()})]:[]),h('div',{class:'corps'},h('div',{class:'chaine'},C.n),h('h2',{},p.t),p.s&&p.s!==p.t?h('p',{style:'margin-top:4px;font-weight:600'},p.s):'',h('div',{class:'info',style:'margin-top:6px'},[...new Set([GTV[p.k],...p.g.split(', ')]),p.k==='f'&&p.y,p.e].filter(Boolean).join(' · ')),
   h('p',{},h('strong',{},new Date(p.a*6e4).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...PARIS})+', '+hm(p.a)+' – '+hm(p.b)),' ('+dureeTv(p)+')'),p.d?h('p',{},p.d):'',act,h('button',{class:'plein vide',onclick:()=>{tvE.ch=C.id;d.close();aller('tv')}},'Toute la journée sur '+C.n)));
@@ -508,7 +515,7 @@ if(/^[\w.-]{20,}$/.test(recu.cle||'')){cle=recu.cle;ecrire('cle',cle);if(/^\w{6,
 aller('soir');
 
 // mise à jour automatique : changer VERSION à chaque mise en ligne
-const VERSION='2027-01-02.8';
+const VERSION='2027-01-02.9';
 async function verifierVersion(){try{
   const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/const VERSION='([^']+)'/)||[])[1];
   if(!v||v<=VERSION||$('#fiche').open||OCCUPE.includes(vue))return;
